@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВЫДОХНИ</title>
+
+<style>
+:root {
+    --bg: #101918;
+    --panel: #1b2624;
+    --text: #e9f4f0;
+    --muted: #94aaa2;
+    --accent: #61d6b0;
+    --border: #2d403b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: .3s;
+}
+
+body.light {
+    --bg: #eef5f2;
+    --panel: #ffffff;
+    --text: #172622;
+    --muted: #667a73;
+    --accent: #159d79;
+    --border: #d5e4de;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 230px;
+    padding: 25px 15px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.slogan {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 30px;
+}
+
+.nav button {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-bottom: 5px;
+    font-size: 15px;
+    transition: .2s;
+}
+
+.nav button:hover,
+.nav button.active {
+    background: var(--accent);
+    color: #10231d;
+}
+
+.main {
+    flex: 1;
+    padding: 30px;
+    overflow: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.stat {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 10px;
+    color: var(--accent);
+}
+
+.small {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+button.action {
+    border: none;
+    background: var(--accent);
+    color: #10231d;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+input, textarea, select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    width: 100%;
+    margin: 8px 0;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+    animation: fade .3s;
+}
+
+@keyframes fade {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.quote {
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.bar {
+    background: var(--accent);
+    border-radius: 10px;
+    height: 12px;
+    transition: .4s;
+}
+
+.progress {
+    background: var(--bg);
+    border-radius: 10px;
+    overflow: hidden;
+    height: 12px;
+}
+
+.lungs {
+    font-size: 80px;
+    text-align: center;
+    animation: pulse 3s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+.breath {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: .5;
+    margin: 25px auto;
+    animation: breathe 6s infinite ease-in-out;
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(.7); opacity: .3; }
+    50% { transform: scale(1.2); opacity: .8; }
+}
+
+.mobile-nav {
+    display: none;
+}
+
+@media(max-width:800px) {
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        padding: 18px;
+        padding-bottom: 100px;
+    }
+
+    .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-around;
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+        padding: 10px 5px;
+	z-index: 10;
+    }
+.mobile-nav button {
+        background: transparent;
+        color: var(--text);
+        border: none;
+        font-size: 11px;
+        padding: 8px 3px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+<div class="logo">ВЫДОХНИ</div>
+<div class="slogan">Каждая пауза — шаг к свободе</div>
+
+<nav class="nav">
+<button class="active" onclick="showPage('home',this)">Главная</button>
+<button onclick="showPage('sos',this)">SOS</button>
+<button onclick="showPage('stats',this)">Статистика</button>
+<button onclick="showPage('health',this)">Здоровье</button>
+<button onclick="showPage('achievements',this)">Достижения</button>
+<button onclick="showPage('journal',this)">Дневник</button>
+<button onclick="showPage('games',this)">Игры</button>
+<button onclick="showPage('settings',this)">Настройки</button>
+</nav>
+
+</aside>
+
+<main class="main">
+
+<div class="header">
+<h1 id="pageTitle">Главная</h1>
+<button class="action secondary" onclick="toggleTheme()">Сменить тему</button>
+</div>
+
+<!-- ГЛАВНАЯ -->
+
+<section id="home" class="page active">
+
+<div class="grid">
+
+<div class="card">
+<div class="small">Твой прогресс</div>
+<div class="stat" id="timer">0 дней</div>
+<p class="small">Каждый шаг имеет значение</p>
+</div>
+
+<div class="card">
+<div class="small">Деньги, которые удалось сохранить</div>
+<div class="stat">$0</div>
+</div>
+
+<div class="card">
+<div class="small">Сегодня</div>
+<div class="stat">Новый день</div>
+</div>
+
+</div>
+
+<div class="card">
+<h2>Твоя цель</h2>
+<p>Не нужно быть идеальным. Достаточно продолжать двигаться вперёд.</p>
+<div class="progress">
+<div class="bar" style="width:40%"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Цитата дня</h2>
+<div class="quote" id="quote"></div>
+<button class="action" onclick="newQuote()">Другая цитата</button>
+</div>
+
+<div class="card">
+<h2>Состояние</h2>
+<div class="lungs">🌱 </div>
+<p class="small" style="text-align:center">
+Это символ твоего пути, а не медицинская оценка состояния организма.
+</p>
+</div>
+
+</section>
+
+<!-- SOS -->
+
+<section id="sos" class="page">
+
+<div class="card">
+<h2>Сейчас непросто?</h2>
+<p>Не обязательно принимать решение прямо сейчас. Попробуй дать себе немного времени.</p>
+</div>
+
+<div class="card">
+<h2>Спокойная пауза</h2>
+<div class="breath"></div>
+<p style="text-align:center">Дыши естественно. Не нужно задерживать дыхание.</p>
+</div>
+
+<div class="card">
+<h2>Что можно попробовать</h2>
+<ul>
+<li>Немного пройтись</li>
+<li>Выпить воды</li>
+<li>Переключиться на игру</li>
+<li>Написать человеку, которому доверяешь</li>
+<li>Послушать музыку</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Случайная мысль</h2>
+<p id="sosQuote"></p>
+<button class="action" onclick="newSOSQuote()">Обновить</button>
+</div>
+
+</section>
+
+<!-- СТАТИСТИКА -->
+
+<section id="stats" class="page">
+
+<div class="card">
+<h2>Статистика</h2>
+<p>Здесь будет подробная статистика твоего прогресса.</p>
+</div>
+
+<div class="card">
+<h2>График</h2>
+<div style="display:flex;align-items:end;gap:10px;height:160px">
+
+<div style="flex:1;height:40%;background:var(--accent);border-radius:10px"></div>
+<div style="flex:1;height:65%;background:var(--accent);border-radius:10px"></div>
+<div style="flex:1;height:30%;background:var(--accent);border-radius:10px"></div>
+<div style="flex:1;height:75%;background:var(--accent);border-radius:10px"></div>
+<div style="flex:1;height:50%;background:var(--accent);border-radius:10px"></div>
+<div style="flex:1;height:90%;background:var(--accent);border-radius:10px"></div>
+<div style="flex:1;height:45%;background:var(--accent);border-radius:10px"></div>
+
+</div>
+</div>
+
+</section>
+
+<!-- ЗДОРОВЬЕ -->
+
+<section id="health" class="page">
+
+<div class="card">
+<h2>О сигаретах</h2>
+<p>Табачный дым содержит множество вредных веществ. Отказ от курения помогает снизить риски для здоровья.</p>
+</div>
+
+<div class="card">
+<h2>О вейпах</h2>
+<p>Вейпы не безвредны. Никотин может вызывать зависимость, а аэрозоль содержит вещества, способные влиять на организм.</p>
+</div>
+<div class="card">
+<h2>Миф или факт?</h2>
+<p>Миф: вейп — просто водяной пар.</p>
+<p><b>Факт:</b> аэрозоль вейпа содержит не только водяной пар.</p>
+</div>
+
+</section>
+
+<!-- ДОСТИЖЕНИЯ -->
+
+<section id="achievements" class="page">
+
+<div class="card">
+<h2>Достижения</h2>
+<p>Каждый маленький шаг имеет значение.</p>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>🌱  Первый шаг</h3>
+<p>Начал свой путь.</p>
+</div>
+
+<div class="card">
+<h3>⭐  7 дней</h3>
+<p>Неделя новых решений.</p>
+</div>
+
+<div class="card">
+<h3>🏆  30 дней</h3>
+<p>Месяц движения вперёд.</p>
+</div>
+
+</div>
+
+</section>
+
+<!-- ДНЕВНИК -->
+
+<section id="journal" class="page">
+
+<div class="card">
+<h2>Дневник</h2>
+
+<textarea placeholder="Что ты чувствуешь? Что сегодня было трудным?"></textarea>
+
+<button class="action" onclick="saveJournal()">Сохранить запись</button>
+
+</div>
+
+<div class="card">
+<h2>Записи</h2>
+<div id="journalEntries"></div>
+</div>
+
+</section>
+
+<!-- ИГРЫ -->
+
+<section id="games" class="page">
+
+<div class="card">
+<h2>Игры</h2>
+<p>Переключись на что-то другое.</p>
+</div>
+
+<div class="card">
+<h3>Угадай число</h3>
+
+<input id="guessInput" type="number" placeholder="Число от 1 до 10">
+
+<button class="action" onclick="guessNumber()">Проверить</button>
+
+<p id="guessResult"></p>
+
+</div>
+
+</section>
+
+<!-- НАСТРОЙКИ -->
+
+<section id="settings" class="page">
+
+<div class="card">
+<h2>Настройки</h2>
+
+<button class="action secondary" onclick="toggleTheme()">Сменить тему</button>
+
+</div>
+
+<div class="card">
+<h2>Сброс</h2>
+<p>Сбросить демонстрационные настройки.</p>
+
+<button class="action" onclick="resetSettings()">Сбросить</button>
+
+</div>
+
+</section>
+
+</main>
+</div>
+
+<!-- МОБИЛЬНАЯ НАВИГАЦИЯ -->
+
+<div class="mobile-nav">
+
+<button onclick="showPage('home')">Главная</button>
+<button onclick="showPage('sos')">SOS</button>
+<button onclick="showPage('stats')">Статистика</button>
+<button onclick="showPage('journal')">Дневник</button>
+<button onclick="showPage('settings')">Настройки</button>
+
+</div>
+
+<script>
+
+const quotes = [
+"Каждая пауза — шаг к свободе.",
+"Не обязательно всё менять за один день.",
+"Маленькие шаги тоже ведут вперёд.",
+"Ты можешь начать заново в любой момент.",
+"Неудачный день не отменяет твой прогресс.",
+"Прогресс — это движение, а не совершенство."
+];
+
+const sosQuotes = [
+"Пережить трудный момент — уже важный шаг.",
+"Попробуй отвлечься хотя бы на несколько минут.",
+"Ты не обязан справляться со всем сразу.",
+"Иногда достаточно просто переждать момент.",
+"Обратись за поддержкой, если одному тяжело."
+];
+
+function showPage(page, button) {
+
+document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+});
+
+document.getElementById(page).classList.add('active');
+
+document.getElementById('pageTitle').innerText =
+pageNames[page] || page;
+
+document.querySelectorAll('.nav button').forEach(b => {
+    b.classList.remove('active');
+});
+
+if(button) button.classList.add('active');
+
+}
+
+const pageNames = {
+home: "Главная",
+sos: "SOS",
+stats: "Статистика",
+health: "Здоровье",
+achievements: "Достижения",
+journal: "Дневник",
+games: "Игры",
+settings: "Настройки"
+};
+
+function toggleTheme() {
+document.body.classList.toggle('light');
+}
+
+function newQuote() {
+document.getElementById('quote').innerText =
+quotes[Math.floor(Math.random()*quotes.length)];
+}
+
+function newSOSQuote() {
+document.getElementById('sosQuote').innerText =
+sosQuotes[Math.floor(Math.random()*sosQuotes.length)];
+}
+
+function saveJournal() {
+
+const text = document.querySelector('#journal textarea').value;
+
+if(!text.trim()) {
+    alert("Напиши что-нибудь.");
+    return;
+}
+
+const entry = document.createElement('p');
+entry.innerText = text;
+
+document.getElementById('journalEntries').prepend(entry);
+
+document.querySelector('#journal textarea').value = "";
+
+}
+
+let targetNumber = Math.floor(Math.random()*10)+1;
+
+function guessNumber() {
+
+const guess = Number(document.getElementById('guessInput').value);
+
+if(guess === targetNumber) {
+
+document.getElementById('guessResult').innerText =
+"Правильно!";
+targetNumber = Math.floor(Math.random()*10)+1;
+
+} else {document.getElementById('guessResult').innerText =
+"Попробуй ещё раз.";
+
+}
+
+}
+
+function resetSettings() {
+
+if(confirm("Сбросить настройки?")) {
+    document.body.classList.remove('light');
+    alert("Настройки сброшены.");
+}
+
+}
+
+newQuote();
+newSOSQuote();
+
+</script>
+
+</body>
+</html>
