@@ -2,636 +2,720 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ВЫДОХНИ</title>
-
 <style>
 :root {
-    --bg: #101918;
-    --panel: #1b2624;
-    --text: #e9f4f0;
-    --muted: #94aaa2;
-    --accent: #61d6b0;
-    --border: #2d403b;
+  --accent:#22c55e;
+  --bg:#101411;
+  --panel:#1b211d;
+  --text:#edf4ef;
+  --muted:#9ba99f;
+  --radius:18px;
+  --blur:0px;
 }
-
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,Arial,sans-serif;
+  transition:background .3s,color .3s;
+  min-height:100vh;overflow-x:hidden;
 }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    transition: .3s;
+body.light{
+  --bg:#f2f5f2;--panel:#fff;--text:#152019;--muted:#657268;
 }
-
-body.light {
-    --bg: #eef5f2;
-    --panel: #ffffff;
-    --text: #172622;
-    --muted: #667a73;
-    --accent: #159d79;
-    --border: #d5e4de;
+body.strict{--radius:9px}
+body.glass{--blur:18px}
+#wallpaper{
+ position:fixed;inset:0;z-index:-2;overflow:hidden;
+ background:linear-gradient(145deg,#111a18,#182321,#101411);
 }
-
-.app {
-    display: flex;
-    min-height: 100vh;
+#wallpaper::after{
+ content:"";position:absolute;inset:0;
+ background:rgba(0,0,0,var(--overlay,.25));
+ pointer-events:none;
 }
-
-.sidebar {
-    width: 230px;
-    padding: 25px 15px;
-    background: var(--panel);
-    border-right: 1px solid var(--border);
+body.light #wallpaper::after{background:rgba(255,255,255,.35)}
+canvas{position:absolute;width:100%;height:100%;display:block}
+.app{max-width:1250px;margin:auto;padding:20px}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;margin-bottom:20px;
 }
-
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    margin-bottom: 8px;
+.brand{font-weight:900;font-size:24px;letter-spacing:2px}
+.brand span{color:var(--accent)}
+header .sub{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}
+.sidebar,.panel{
+ background:var(--panel);border:1px solid rgba(128,128,128,.13);
+ border-radius:var(--radius);padding:18px;
 }
-
-.slogan {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 30px;
+body.glass .sidebar,body.glass .panel{
+ background:color-mix(in srgb,var(--panel) 65%,transparent);
+ backdrop-filter:blur(var(--blur));
+ border:1px solid rgba(255,255,255,.13);
+ box-shadow:0 10px 40px rgba(0,0,0,.08);
 }
-
-.nav button {
-    width: 100%;
-    text-align: left;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    padding: 13px;
-    border-radius: 12px;
-    cursor: pointer;
-    margin-bottom: 5px;
-    font-size: 15px;
-    transition: .2s;
+nav{display:flex;flex-direction:column;gap:7px}
+nav button{
+ border:0;background:transparent;color:var(--text);
+ text-align:left;padding:12px;border-radius:12px;cursor:pointer;
+ font-size:14px;transition:.2s;
 }
-
-.nav button:hover,
-.nav button.active {
-    background: var(--accent);
-    color: #10231d;
+nav button:hover,nav button.active{
+ background:color-mix(in srgb,var(--accent) 15%,var(--panel));
+ color:var(--accent);
 }
-
-.main {
-    flex: 1;
-    padding: 30px;
-    overflow: auto;
+main{min-width:0}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:28px;margin:5px 0 20px}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:15px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.panel{margin-bottom:15px}
+.big{font-size:36px;font-weight:800;letter-spacing:-1px}
+.small{font-size:13px}
+button.action{
+ border:0;background:var(--accent);color:#07150b;
+ padding:12px 16px;border-radius:12px;font-weight:700;
+ cursor:pointer;transition:.2s;
 }
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 25px;
+button.action:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button.secondary{
+ background:transparent;border:1px solid rgba(128,128,128,.3);
+ color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;
 }
-
-.header h1 {
-    margin: 0;
+input,select,textarea{
+ background:var(--bg);color:var(--text);
+ border:1px solid rgba(128,128,128,.25);
+ padding:11px;border-radius:11px;width:100%;font:inherit;
 }
-
-.card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 22px;
-    margin-bottom: 18px;
-    transition: .3s;
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:8px}
+.field{margin:14px 0}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{
+ width:36px;height:36px;border-radius:50%;cursor:pointer;
+ border:2px solid transparent;transition:.2s;
 }
-
-.card:hover {
-    transform: translateY(-2px);
+.swatch:hover{transform:scale(1.12)}
+.wall-options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.wall{
+ border:1px solid rgba(128,128,128,.2);border-radius:14px;
+ padding:15px;cursor:pointer;transition:.2s;
 }
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 18px;
+.wall:hover,.wall.selected{border-color:var(--accent)}
+.wall .preview{height:90px;border-radius:10px;margin-bottom:10px}
+.wall.rain .preview{background:linear-gradient(130deg,#15263c,#354b66)}
+.wall.fog .preview{background:linear-gradient(130deg,#161616,#5c6264)}
+.wall.asphalt .preview{background:linear-gradient(130deg,#101820,#435263)}
+.wall.clouds .preview{background:linear-gradient(130deg,#34425c,#8998b4)}
+.wall.none .preview{background:linear-gradient(130deg,#111,#202c23)}
+	.progress{
+ height:7px;border-radius:10px;background:rgba(128,128,128,.2);
+ overflow:hidden;margin:10px 0;
 }
-
-.stat {
-    font-size: 32px;
-    font-weight: bold;
-    margin-top: 10px;
-    color: var(--accent);
+.progress div{height:100%;background:var(--accent);width:0;transition:.4s}
+.stat{padding:14px;border-radius:var(--radius);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.quote{font-size:17px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.mobile-nav{display:none}
+#clickNumber{
+ display:inline-block;font-size:48px;font-weight:900;
+ transition:transform .25s,opacity .25s;
 }
-
-.small {
-    color: var(--muted);
-    font-size: 14px;
+#clickNumber.fade{transform:translateY(-20px);opacity:0}
+.hidden{display:none!important}
+canvas{pointer-events:none}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:none}
+ .mobile-nav{
+  display:flex;position:sticky;bottom:8px;z-index:10;
+  overflow:auto;gap:5px;background:var(--panel);
+  border-radius:16px;padding:8px;margin-top:15px;
+ }
+ .mobile-nav button{
+  border:0;background:transparent;color:var(--text);
+  padding:10px;border-radius:10px;white-space:nowrap;
+ }
+ .mobile-nav button.active{color:var(--accent)}
+ .grid3{grid-template-columns:1fr}
+ .app{padding:12px}
+ h1{font-size:24px}
 }
-
-button.action {
-    border: none;
-    background: var(--accent);
-    color: #10231d;
-    padding: 12px 18px;
-    border-radius: 12px;
-    font-weight: bold;
-    cursor: pointer;
+@media(max-width:480px){
+ .grid{grid-template-columns:1fr}
+ .wall-options{grid-template-columns:1fr 1fr}
+ .big{font-size:30px}
 }
-
-button.secondary {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-}
-
-input, textarea, select {
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    width: 100%;
-    margin: 8px 0;
-}
-
-.page {
-    display: none;
-}
-
-.page.active {
-    display: block;
-    animation: fade .3s;
-}
-
-@keyframes fade {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.quote {
-    font-size: 20px;
-    line-height: 1.5;
-}
-
-.bar {
-    background: var(--accent);
-    border-radius: 10px;
-    height: 12px;
-    transition: .4s;
-}
-
-.progress {
-    background: var(--bg);
-    border-radius: 10px;
-    overflow: hidden;
-    height: 12px;
-}
-
-.lungs {
-    font-size: 80px;
-    text-align: center;
-    animation: pulse 3s infinite ease-in-out;
-}
-
-@keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
-}
-
-.breath {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: .5;
-    margin: 25px auto;
-    animation: breathe 6s infinite ease-in-out;
-}
-
-@keyframes breathe {
-    0%, 100% { transform: scale(.7); opacity: .3; }
-    50% { transform: scale(1.2); opacity: .8; }
-}
-
-.mobile-nav {
-    display: none;
-}
-
-@media(max-width:800px) {
-    .sidebar {
-        display: none;
-    }
-
-    .main {
-        padding: 18px;
-        padding-bottom: 100px;
-    }
-
-    .mobile-nav {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        display: flex;
-        justify-content: space-around;
-        background: var(--panel);
-        border-top: 1px solid var(--border);
-        padding: 10px 5px;
-	z-index: 10;
-    }
-.mobile-nav button {
-        background: transparent;
-        color: var(--text);
-        border: none;
-        font-size: 11px;
-        padding: 8px 3px;
-    }
-}
-
 </style>
 </head>
-
 <body>
+<div id="wallpaper">
+ <canvas id="fx"></canvas>
+</div>
 
 <div class="app">
+<header>
+ <div>
+  <div class="brand">ВЫДОХНИ<span>.</span></div>
+  <div class="sub">Каждая пауза — шаг к свободе</div>
+ </div>
+ <button class="secondary" onclick="toggleLight()">☼</button>
+</header>
 
+<div class="layout">
 <aside class="sidebar">
-
-<div class="logo">ВЫДОХНИ</div>
-<div class="slogan">Каждая пауза — шаг к свободе</div>
-
-<nav class="nav">
-<button class="active" onclick="showPage('home',this)">Главная</button>
-<button onclick="showPage('sos',this)">SOS</button>
-<button onclick="showPage('stats',this)">Статистика</button>
-<button onclick="showPage('health',this)">Здоровье</button>
-<button onclick="showPage('achievements',this)">Достижения</button>
-<button onclick="showPage('journal',this)">Дневник</button>
-<button onclick="showPage('games',this)">Игры</button>
-<button onclick="showPage('settings',this)">Настройки</button>
-</nav>
-
+ <nav id="desktopNav">
+  <button class="active" data-page="home">⌂ Главная</button>
+  <button data-page="sos">◉ SOS</button>
+  <button data-page="stats">▥ Статистика</button>
+  <button data-page="journal">▤ Журнал</button>
+  <button data-page="stories">♧ Истории</button>
+  <button data-page="savings">◇ Экономия</button>
+  <button data-page="settings">⚙ Настройки</button>
+ </nav>
 </aside>
 
-<main class="main">
-
-<div class="header">
-<h1 id="pageTitle">Главная</h1>
-<button class="action secondary" onclick="toggleTheme()">Сменить тему</button>
-</div>
-
-<!-- ГЛАВНАЯ -->
-
-<section id="home" class="page active">
-
+<main>
+<!-- HOME -->
+<section class="page active" id="home">
+<h1>Главная</h1>
 <div class="grid">
-
-<div class="card">
-<div class="small">Твой прогресс</div>
-<div class="stat" id="timer">0 дней</div>
-<p class="small">Каждый шаг имеет значение</p>
+ <div class="panel">
+  <div class="muted small">Твой прогресс</div>
+  <div class="big" id="days">0 дней</div>
+  <div class="muted">Продолжай в своём темпе</div>
+  <div class="field">
+   <label>Дата начала</label>
+   <input type="date" id="startDate">
+  </div>
+ </div>
+ <div class="panel">
+  <div class="muted small">Сохранено ориентировочно</div>
+  <div class="big" id="savedHome">0</div>
+  <div class="muted">Расчёт на основе твоих настроек</div>
+ </div>
 </div>
 
-<div class="card">
-<div class="small">Деньги, которые удалось сохранить</div>
-<div class="stat">$0</div>
+<div class="panel">
+ <h2>Маленькие шаги</h2>
+ <div class="quote" id="quoteHome"></div>
+ <button class="secondary" onclick="newQuote()">Другую цитату</button>
 </div>
 
-<div class="card">
-<div class="small">Сегодня</div>
-<div class="stat">Новый день</div>
+<div class="panel">
+ <h2>Кликер активности</h2>
+ <div class="muted small">Нейтральный счётчик действий. Не предназначен для регистрации употребления.</div>
+ <div style="padding:20px 0;text-align:center">
+  <span id="clickNumber">0</span>
+  <div class="muted">действий</div>
+ </div>
+ <button class="action" style="width:100%" onclick="clickActivity()">+1 действие</button>
+ <button class="secondary" style="margin-top:10px;width:100%" onclick="resetActivity()">Сбросить</button>
 </div>
 
+<div class="panel">
+ <h2>Последнее достижение</h2>
+ <div id="achievementHome" class="muted">Начни отмечать полезные действия.</div>
 </div>
-
-<div class="card">
-<h2>Твоя цель</h2>
-<p>Не нужно быть идеальным. Достаточно продолжать двигаться вперёд.</p>
-<div class="progress">
-<div class="bar" style="width:40%"></div>
-</div>
-</div>
-
-<div class="card">
-<h2>Цитата дня</h2>
-<div class="quote" id="quote"></div>
-<button class="action" onclick="newQuote()">Другая цитата</button>
-</div>
-
-<div class="card">
-<h2>Состояние</h2>
-<div class="lungs">🌱 </div>
-<p class="small" style="text-align:center">
-Это символ твоего пути, а не медицинская оценка состояния организма.
-</p>
-</div>
-
 </section>
 
 <!-- SOS -->
-
-<section id="sos" class="page">
-
-<div class="card">
-<h2>Сейчас непросто?</h2>
-<p>Не обязательно принимать решение прямо сейчас. Попробуй дать себе немного времени.</p>
+<section class="page" id="sos">
+<h1>Экстренная поддержка</h1>
+<div class="panel">
+ <h2>Сделай паузу</h2>
+ <p class="muted">Попробуй спокойно дышать в обычном ритме, не задерживая дыхание.</p>
+ <div class="big" id="sosTimer">60</div>
+ <div class="progress"><div id="timerBar"></div></div>
+ <button class="action" onclick="startSOS()">Начать минуту</button>
+ <button class="secondary" onclick="stopSOS()">Сброс</button>
+ <div class="quote" id="breathText" style="margin-top:20px">Сейчас ничего не нужно решать.</div>
 </div>
-
-<div class="card">
-<h2>Спокойная пауза</h2>
-<div class="breath"></div>
-<p style="text-align:center">Дыши естественно. Не нужно задерживать дыхание.</p>
-</div>
-
-<div class="card">
+<div class="panel">
 <h2>Что можно попробовать</h2>
 <ul>
-<li>Немного пройтись</li>
-<li>Выпить воды</li>
-<li>Переключиться на игру</li>
-<li>Написать человеку, которому доверяешь</li>
-<li>Послушать музыку</li>
+	<li>Выпить стакан воды.</li>
+<li>Немного пройтись.</li>
+<li>Послушать музыку.</li>
+<li>Написать человеку, которому доверяешь.</li>
+<li>Переключиться на короткую игру.</li>
 </ul>
 </div>
-
-<div class="card">
-<h2>Случайная мысль</h2>
-<p id="sosQuote"></p>
-<button class="action" onclick="newSOSQuote()">Обновить</button>
-</div>
-
 </section>
 
-<!-- СТАТИСТИКА -->
-
-<section id="stats" class="page">
-
-<div class="card">
-<h2>Статистика</h2>
-<p>Здесь будет подробная статистика твоего прогресса.</p>
-</div>
-
-<div class="card">
-<h2>График</h2>
-<div style="display:flex;align-items:end;gap:10px;height:160px">
-
-<div style="flex:1;height:40%;background:var(--accent);border-radius:10px"></div>
-<div style="flex:1;height:65%;background:var(--accent);border-radius:10px"></div>
-<div style="flex:1;height:30%;background:var(--accent);border-radius:10px"></div>
-<div style="flex:1;height:75%;background:var(--accent);border-radius:10px"></div>
-<div style="flex:1;height:50%;background:var(--accent);border-radius:10px"></div>
-<div style="flex:1;height:90%;background:var(--accent);border-radius:10px"></div>
-<div style="flex:1;height:45%;background:var(--accent);border-radius:10px"></div>
-
-</div>
-</div>
-
-</section>
-
-<!-- ЗДОРОВЬЕ -->
-
-<section id="health" class="page">
-
-<div class="card">
-<h2>О сигаретах</h2>
-<p>Табачный дым содержит множество вредных веществ. Отказ от курения помогает снизить риски для здоровья.</p>
-</div>
-
-<div class="card">
-<h2>О вейпах</h2>
-<p>Вейпы не безвредны. Никотин может вызывать зависимость, а аэрозоль содержит вещества, способные влиять на организм.</p>
-</div>
-<div class="card">
-<h2>Миф или факт?</h2>
-<p>Миф: вейп — просто водяной пар.</p>
-<p><b>Факт:</b> аэрозоль вейпа содержит не только водяной пар.</p>
-</div>
-
-</section>
-
-<!-- ДОСТИЖЕНИЯ -->
-
-<section id="achievements" class="page">
-
-<div class="card">
-<h2>Достижения</h2>
-<p>Каждый маленький шаг имеет значение.</p>
-</div>
-
+<!-- STATS -->
+<section class="page" id="stats">
+<h1>Статистика</h1>
 <div class="grid">
-
-<div class="card">
-<h3>🌱  Первый шаг</h3>
-<p>Начал свой путь.</p>
+ <div class="panel">
+  <div class="muted">Дней с начала</div>
+  <div class="big" id="statDays">0</div>
+ </div>
+ <div class="panel">
+  <div class="muted">Оценка сохранённых денег</div>
+  <div class="big" id="statMoney">0</div>
+ </div>
 </div>
-
-<div class="card">
-<h3>⭐  7 дней</h3>
-<p>Неделя новых решений.</p>
+<div class="panel">
+ <h2>Сравнение расходов</h2>
+ <div class="field">
+  <label>Средние расходы за день до изменения привычки</label>
+  <input type="number" id="dailySpend" min="0" step=".01" placeholder="0">
+ </div>
+ <div class="field">
+  <label>Валюта</label>
+  <select id="currency">
+   <option value="£">£ GBP</option>
+   <option value="€">€ EUR</option>
+   <option value="$">$ USD</option>
+   <option value="₽">₽ RUB</option>
+  </select>
+ </div>
+ <div class="field">
+  <label>Период сравнения</label>
+  <select id="period">
+   <option value="7">7 дней</option>
+   <option value="30">30 дней</option>
+   <option value="90">90 дней</option>
+  </select>
+ </div>
+ <div id="savingsResult" class="big">0</div>
+ <div class="progress"><div id="savingsBar"></div></div>
+ <div class="muted small" id="savingsText"></div>
 </div>
-
-<div class="card">
-<h3>🏆  30 дней</h3>
-<p>Месяц движения вперёд.</p>
+<div class="panel">
+ <h2>История сравнения</h2>
+ <div id="history"></div>
 </div>
-
-</div>
-
 </section>
 
-<!-- ДНЕВНИК -->
-
-<section id="journal" class="page">
-
-<div class="card">
-<h2>Дневник</h2>
-
-<textarea placeholder="Что ты чувствуешь? Что сегодня было трудным?"></textarea>
-
-<button class="action" onclick="saveJournal()">Сохранить запись</button>
-
+<!-- JOURNAL -->
+<section class="page" id="journal">
+<h1>Журнал</h1>
+<div class="panel">
+ <h2>Запись</h2>
+ <div class="field">
+  <label>Как прошёл день?</label>
+  <select id="mood">
+   <option>Хорошо</option><option>Нормально</option>
+   <option>Тяжело</option><option>Не знаю</option>
+  </select>
+ </div>
+ <div class="field">
+  <label>Что сегодня помогло?</label>
+  <textarea id="journalText" rows="4" placeholder="Напиши здесь..."></textarea>
+ </div>
+ <button class="action" onclick="saveJournal()">Сохранить запись</button>
 </div>
-
-<div class="card">
-<h2>Записи</h2>
-<div id="journalEntries"></div>
+<div class="panel">
+ <h2>Записи</h2>
+ <div id="journalEntries"></div>
 </div>
-
 </section>
 
-<!-- ИГРЫ -->
-
-<section id="games" class="page">
-
-<div class="card">
-<h2>Игры</h2>
-<p>Переключись на что-то другое.</p>
+<!-- STORIES -->
+<section class="page" id="stories">
+<h1>Истории</h1>
+<div class="panel">
+ <h2>Люди, которые рассказывали об отказе</h2>
+ <p class="muted">Истории здесь должны опираться на проверяемые интервью и публикации. Не все способы отказа подходят каждому.</p>
+ <div class="field">
+  <input id="storySearch" placeholder="Поиск по имени" oninput="filterStories()">
+ </div>
+ <div id="storyList"></div>
 </div>
-
-<div class="card">
-<h3>Угадай число</h3>
-
-<input id="guessInput" type="number" placeholder="Число от 1 до 10">
-
-<button class="action" onclick="guessNumber()">Проверить</button>
-
-<p id="guessResult"></p>
-
-</div>
-
 </section>
 
-<!-- НАСТРОЙКИ -->
-
-<section id="settings" class="page">
-
-<div class="card">
-<h2>Настройки</h2>
-
-<button class="action secondary" onclick="toggleTheme()">Сменить тему</button>
-
+<!-- SAVINGS -->
+<section class="page" id="savings">
+<h1>Экономия</h1>
+<div class="panel">
+ <div class="muted">Оценка сохранённых денег</div>
+ <div class="big" id="savingsBig">0</div>
+ <p class="muted">Это приблизительная оценка на основе введённых расходов и даты начала.</p>
+ <button class="action" onclick="goPage('stats')">Настроить расчёт</button>
 </div>
-
-<div class="card">
-<h2>Сброс</h2>
-<p>Сбросить демонстрационные настройки.</p>
-
-<button class="action" onclick="resetSettings()">Сбросить</button>
-
+<div class="panel">
+ <h2>Цель накоплений</h2>
+ <div class="field">
+  <label>Целевая сумма</label>
+  <input id="targetAmount" type="number" min="0" placeholder="Например, 100">
+ </div>
+ <div class="progress"><div id="targetBar"></div></div>
+ <div id="targetText" class="muted"></div>
+ <button class="action" onclick="saveTarget()">Сохранить цель</button>
 </div>
-
 </section>
 
+<!-- SETTINGS -->
+<section class="page" id="settings">
+<h1>Настройки</h1>
+<div class="panel">
+<h2>Стиль интерфейса</h2>
+<div class="field">
+<select id="styleSelect" onchange="setStyle(this.value)">
+ <option value="current">Текущий</option>
+ <option value="glass">iOS Glass</option>
+ <option value="strict">Android Strict</option>
+</select>
+</div>
+<p class="muted small" id="styleDescription"></p>
+</div>
+
+<div class="panel">
+<h2>Цвет интерфейса</h2>
+<div class="swatches" id="swatches"></div>
+<div class="field">
+<label>Свой цвет</label>
+<input type="color" id="customColor" value="#22c55e" onchange="setAccent(this.value)">
+</div>
+</div>
+
+<div class="panel">
+<h2>Обои</h2>
+<div class="wall-options">
+ <div class="wall" data-wall="rain" onclick="setWallpaper('rain')">
+	 <div class="preview"></div><strong>Дождь</strong>
+ </div>
+ <div class="wall" data-wall="fog" onclick="setWallpaper('fog')">
+  <div class="preview"></div><strong>Туман</strong>
+ </div>
+ <div class="wall" data-wall="asphalt" onclick="setWallpaper('asphalt')">
+  <div class="preview"></div><strong>Мокрый асфальт</strong>
+ </div>
+ <div class="wall" data-wall="clouds" onclick="setWallpaper('clouds')">
+  <div class="preview"></div><strong>Облака</strong>
+ </div>
+ <div class="wall" data-wall="none" onclick="setWallpaper('none')">
+  <div class="preview"></div><strong>Без эффектов</strong>
+ </div>
+</div>
+<div class="field">
+<label>Интенсивность</label>
+<input type="range" min="0" max="100" value="60" id="intensity" oninput="setIntensity(this.value)">
+</div>
+<div class="field">
+<label>Скорость</label>
+<input type="range" min="1" max="100" value="40" id="speed" oninput="setSpeed(this.value)">
+</div>
+<div class="field">
+<label>Затемнение</label>
+<input type="range" min="0" max="80" value="25" id="darken" oninput="setDarken(this.value)">
+</div>
+</div>
+
+<div class="panel">
+<h2>Тема</h2>
+<button class="secondary" onclick="toggleLight()">Светлая / тёмная</button>
+</div>
+
+<div class="panel">
+<h2>Данные</h2>
+<button class="secondary" onclick="exportData()">Экспорт JSON</button>
+<button class="secondary" onclick="resetAll()" style="margin-top:10px">Сброс всех данных</button>
+</div>
+</section>
 </main>
 </div>
 
-<!-- МОБИЛЬНАЯ НАВИГАЦИЯ -->
-
-<div class="mobile-nav">
-
-<button onclick="showPage('home')">Главная</button>
-<button onclick="showPage('sos')">SOS</button>
-<button onclick="showPage('stats')">Статистика</button>
-<button onclick="showPage('journal')">Дневник</button>
-<button onclick="showPage('settings')">Настройки</button>
-
+<div class="mobile-nav" id="mobileNav">
+<button class="active" data-page="home">Главная</button>
+<button data-page="sos">SOS</button>
+<button data-page="stats">Статистика</button>
+<button data-page="journal">Журнал</button>
+<button data-page="stories">Истории</button>
+<button data-page="savings">Экономия</button>
+<button data-page="settings">Настройки</button>
+</div>
+<footer>ВЫДОХНИ · Каждая пауза — шаг к свободе</footer>
 </div>
 
 <script>
-
-const quotes = [
-"Каждая пауза — шаг к свободе.",
-"Не обязательно всё менять за один день.",
-"Маленькие шаги тоже ведут вперёд.",
-"Ты можешь начать заново в любой момент.",
-"Неудачный день не отменяет твой прогресс.",
-"Прогресс — это движение, а не совершенство."
-];
-
-const sosQuotes = [
-"Пережить трудный момент — уже важный шаг.",
-"Попробуй отвлечься хотя бы на несколько минут.",
-"Ты не обязан справляться со всем сразу.",
-"Иногда достаточно просто переждать момент.",
-"Обратись за поддержкой, если одному тяжело."
-];
-
-function showPage(page, button) {
-
-document.querySelectorAll('.page').forEach(p => {
-    p.classList.remove('active');
-});
-
-document.getElementById(page).classList.add('active');
-
-document.getElementById('pageTitle').innerText =
-pageNames[page] || page;
-
-document.querySelectorAll('.nav button').forEach(b => {
-    b.classList.remove('active');
-});
-
-if(button) button.classList.add('active');
-
-}
-
-const pageNames = {
-home: "Главная",
-sos: "SOS",
-stats: "Статистика",
-health: "Здоровье",
-achievements: "Достижения",
-journal: "Дневник",
-games: "Игры",
-settings: "Настройки"
+const KEY="vydohni_v1";
+const defaults={
+ accent:"#22c55e",style:"current",wall:"fog",light:false,
+ intensity:60,speed:40,darken:25,startDate:"",
+ dailySpend:0,currency:"£",period:7,
+ activity:0,journal:[],target:0
 };
+let data={...defaults};
+try{
+ const old=JSON.parse(localStorage.getItem(KEY)||"{}");
+ data={...defaults,...old};
+}catch(e){}
 
-function toggleTheme() {
-document.body.classList.toggle('light');
+const $=id=>document.getElementById(id);
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
 }
-
-function newQuote() {
-document.getElementById('quote').innerText =
-quotes[Math.floor(Math.random()*quotes.length)];
+function render(){
+ document.documentElement.style.setProperty("--accent",data.accent);
+ document.body.classList.toggle("light",data.light);
+ document.body.classList.toggle("glass",data.style==="glass");
+ document.body.classList.toggle("strict",data.style==="strict");
+ document.documentElement.style.setProperty("--blur",data.style==="glass"?"18px":"0px");
+ document.documentElement.style.setProperty("--overlay",data.darken/100);
+ $("styleSelect").value=data.style;
+ $("customColor").value=data.accent;
+ $("intensity").value=data.intensity;
+ $("speed").value=data.speed;
+ $("darken").value=data.darken;
+ $("dailySpend").value=data.dailySpend;
+ $("currency").value=data.currency;
+ $("period").value=data.period;
+ $("startDate").value=data.startDate||"";
+ $("targetAmount").value=data.target||"";
+ $("clickNumber").textContent=data.activity;
+ updateDays();
+ updateSavings();
+ renderJournal();
+ updateTarget();
+ updateStyleDescription();
+ document.querySelectorAll(".wall").forEach(w=>w.classList.toggle("selected",w.dataset.wall===data.wall));
 }
-
-function newSOSQuote() {
-document.getElementById('sosQuote').innerText =
-sosQuotes[Math.floor(Math.random()*sosQuotes.length)];
+function setStyle(s){data.style=s;save()}
+function updateStyleDescription(){
+ const descriptions={
+ current:"Сбалансированный современный интерфейс.",
+ glass:"Полупрозрачные поверхности, мягкие размытия и стеклянные карточки.",
+ strict:"Сдержанный, строгий интерфейс, чёткие границы, минимум декоративных элементов."
+ };
+ $("styleDescription").textContent=descriptions[data.style];
 }
-
-function saveJournal() {
-
-const text = document.querySelector('#journal textarea').value;
-
-if(!text.trim()) {
-    alert("Напиши что-нибудь.");
-    return;
+const colors=["#22c55e","#14b8a6","#3b82f6","#6366f1","#a855f7","#ec4899","#f97316","#ef4444","#eab308","#06b6d4","#64748b","#ffffff"];
+function buildSwatches(){$("swatches").innerHTML=colors.map(c=>`<button class="swatch" style="background:${c}" title="${c}" onclick="setAccent('${c}')"></button>`).join("");
 }
-
-const entry = document.createElement('p');
-entry.innerText = text;
-
-document.getElementById('journalEntries').prepend(entry);
-
-document.querySelector('#journal textarea').value = "";
-
+function setAccent(c){data.accent=c;save()}
+function setWallpaper(w){data.wall=w;save();initFX()}
+function setIntensity(v){data.intensity=+v;save();initFX()}
+function setSpeed(v){data.speed=+v;save();initFX()}
+function setDarken(v){data.darken=+v;save()}
+function toggleLight(){data.light=!data.light;save()}
+function goPage(p){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(p).classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
+ if(p==="stories")renderStories();
 }
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.page)));
 
-let targetNumber = Math.floor(Math.random()*10)+1;
-
-function guessNumber() {
-
-const guess = Number(document.getElementById('guessInput').value);
-
-if(guess === targetNumber) {
-
-document.getElementById('guessResult').innerText =
-"Правильно!";
-targetNumber = Math.floor(Math.random()*10)+1;
-
-} else {document.getElementById('guessResult').innerText =
-"Попробуй ещё раз.";
-
+function updateDays(){
+ let days=0;
+ if(data.startDate){
+  const a=new Date(data.startDate+"T00:00:00");
+  const b=new Date();b.setHours(0,0,0,0);
+  if(!isNaN(a))days=Math.max(0,Math.floor((b-a)/86400000));
+ }
+ $("days").textContent=days+" дней";
+ $("statDays").textContent=days;
+ $("achievementHome").textContent=days>=30?"Продолжительность — месяц.":"Продолжай отмечать свой прогресс.";
 }
+$("startDate").addEventListener("change",e=>{data.startDate=e.target.value;save()});
+$("dailySpend").addEventListener("change",e=>{data.dailySpend=Math.max(0,+e.target.value||0);save()});
+$("currency").addEventListener("change",e=>{data.currency=e.target.value;save()});
+$("period").addEventListener("change",e=>{data.period=+e.target.value;save()});
 
+function calculate(){
+ let days=0;
+ if(data.startDate){
+  const a=new Date(data.startDate+"T00:00:00");
+  const b=new Date();b.setHours(0,0,0,0);
+  days=Math.max(0,Math.floor((b-a)/86400000));
+ }
+ return days*data.dailySpend;
 }
-
-function resetSettings() {
-
-if(confirm("Сбросить настройки?")) {
-    document.body.classList.remove('light');
-    alert("Настройки сброшены.");
+function updateSavings(){
+ const days=data.startDate?Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-new Date(data.startDate+"T00:00:00"))/86400000)):0;
+ const val=calculate();
+ const f=val.toFixed(2);
+ $("savedHome").textContent=data.currency+f;
+ $("statMoney").textContent=data.currency+f;
+ $("savingsBig").textContent=data.currency+f;
+ $("savingsResult").textContent=data.currency+f;
+ $("savingsText").textContent=days+" дней × "+data.currency+(+data.dailySpend).toFixed(2)+" в день";
+ $("savingsBar").style.width=Math.min(100,data.target?val/data.target*100:0)+"%";
+ $("history").innerHTML=`
+ <div class="stat">7 дней: ${data.currency}${(data.dailySpend*7).toFixed(2)}</div>
+ <div class="stat" style="margin-top:8px">30 дней: ${data.currency}${(data.dailySpend*30).toFixed(2)}</div>
+ <div class="stat" style="margin-top:8px">90 дней: ${data.currency}${(data.dailySpend*90).toFixed(2)}</div>`;
 }
-
+function saveTarget(){data.target=+$ ("targetAmount").value||0;save()}
+function updateTarget(){
+ const val=calculate();
+ const target=data.target||0;
+ $("targetBar").style.width=target?Math.min(100,val/target*100)+"%":"0%";
+ $("targetText").textContent=target?`${data.currency}${val.toFixed(2)} / ${data.currency}${target.toFixed(2)}`:"Установи цель накоплений.";
 }
-
+function clickActivity(){
+ data.activity++;
+ const n=$("clickNumber");
+ n.classList.add("fade");
+ setTimeout(()=>{n.classList.remove("fade");save()},200);
+}
+function resetActivity(){
+ if(confirm("Сбросить счётчик активности?")){data.activity=0;save()}
+}
+const quotes=[
+ "Не обязательно всё изменить за один день. Достаточно сделать следующий шаг.",
+ "Прогресс не всегда заметен сразу.",
+ "Пауза тоже может быть выбором.",
+ "Неудачный день не отменяет предыдущие усилия.",
+ "Твоя цель важнее минутного импульса."
+];
+function newQuote(){$("quoteHome").textContent=quotes[Math.floor(Math.random()*quotes.length)]}
 newQuote();
-newSOSQuote();
 
+function saveJournal(){
+ const entry={date:new Date().toLocaleString(),mood:$("mood").value,text:$("journalText").value};
+ data.journal.unshift(entry);
+ $("journalText").value="";
+ save();
+}
+function renderJournal(){
+ $("journalEntries").innerHTML=data.journal.map((e,i)=>`
+ <div class="stat" style="margin-bottom:10px">
+ <div class="muted small">${e.date}</div><strong>${e.mood}</strong>
+ <p>${escapeHTML(e.text)}</p>
+ <button class="secondary" onclick="deleteJournal(${i})">Удалить</button>
+ </div>`).join("")||"Пока нет записей.";
+}
+function deleteJournal(i){data.journal.splice(i,1);save()}
+function escapeHTML(s){
+ return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+/* Verified stories should be sourced before publishing.
+   This sample list intentionally avoids unverified claims. */
+const stories=[];
+function renderStories(){
+ $("storyList").innerHTML=stories.length?
+ stories.map(s=>`<div class="stat" style="margin:10px 0"><h3>${escapeHTML(s.name)}</h3><p>${escapeHTML(s.text)}</p></div>`).join("")
+ :`<p class="muted">Список пока пуст. Истории знаменитостей добавим после проверки источников, чтобы не распространять неподтверждённые сведения.</p>`;
+}
+function filterStories(){renderStories()}
+
+/* SOS timer */
+let timer=null,t=60;
+function startSOS(){
+ stopSOS();t=60;
+ $("sosTimer").textContent=t;
+ $("breathText").textContent="Спокойно дыши в обычном ритме. Не задерживай дыхание.";
+ timer=setInterval(()=>{
+  t--; $("sosTimer").textContent=t;
+  $("timerBar").style.width=((60-t)/60*100)+"%";
+  if(t<=0){stopSOS();$("breathText").textContent="Минута закончилась. Как ты себя чувствуешь?";}
+ },1000);
+}
+function stopSOS(){if(timer){clearInterval(timer);timer=null}t=60;$("sosTimer").textContent=60;$("timerBar").style.width="0%"}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="vydohni-backup.json";a.click();
+ URL.revokeObjectURL(a.href);
+}
+function resetAll(){
+ if(confirm("Удалить все сохранённые данные?")){
+ localStorage.removeItem(KEY);data={...defaults};save();initFX();
+ }
+}
+buildSwatches();
+
+/* Animated background effects */
+const canvas=$("fx"),ctx=canvas.getContext("2d");
+let W,H,particles=[],mouse={x:-999,y:-999},anim=null;
+function resize(){
+ W=canvas.width=window.innerWidth*devicePixelRatio;
+ H=canvas.height=window.innerHeight*devicePixelRatio;
+ canvas.style.width=window.innerWidth+"px";
+ canvas.style.height=window.innerHeight+"px";
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=window.innerWidth;H=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+window.addEventListener("mousemove",e=>{
+ mouse.x=e.clientX;mouse.y=e.clientY;
+});
+window.addEventListener("mouseleave",()=>{mouse.x=-999;mouse.y=-999});
+resize();
+
+function initFX(){
+ particles=[];
+ const count=Math.round(data.intensity*2.5);
+ for(let i=0;i<count;i++){
+  particles.push({
+   x:Math.random()*W,y:Math.random()*H,
+   r:Math.random()*3+1,
+   vx:(Math.random()-.5),vy:Math.random()+.5,
+   a:Math.random()*.6+.1,
+   phase:Math.random()*Math.PI*2,
+   length:Math.random()*15+5
+  });
+ }
+}
+initFX();
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const speed=data.speed/40;
+ const intensity=data.intensity/100;
+ if(data.wall==="none"){anim=requestAnimationFrame(draw);return}
+ particles.forEach(p=>{
+  if(data.wall==="rain"){
+   ctx.strokeStyle=`rgba(160,190,220,${p.a*intensity})`;
+   ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(p.x,p.y);
+   ctx.lineTo(p.x-2,p.y+p.length);ctx.stroke();
+   p.y+=p.length*speed;
+   p.x-=speed;
+   if(p.y>H){p.y=-20;p.x=Math.random()*W}
+  }
+  else if(data.wall==="fog"){
+   const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.sqrt(dx*dx+dy*dy);
+   if(d<180){
+    p.x+=dx/(d||1)*speed*3;
+    p.y+=dy/(d||1)*speed*3;
+   }else{
+    p.x+=Math.sin(p.phase)*speed*.5;
+    p.y-=speed*.25;
+   }
+   p.phase+=.01;
+   const r=80+p.r*20;
+   const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+   g.addColorStop(0,`rgba(185,200,205,${.07*intensity})`);
+   g.addColorStop(1,"rgba(185,200,205,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
+   if(p.x<-100)p.x=W+100;if(p.x>W+100)p.x=-100;
+	  if(p.y<-100)p.y=H+100;if(p.y>H+100)p.y=-100;
+  }
+  else if(data.wall==="asphalt"){
+   p.x+=p.vx*speed;p.y+=p.vy*speed;
+   ctx.fillStyle=`rgba(150,180,210,${p.a*.12*intensity})`;
+   ctx.fillRect(p.x,p.y,p.r*20,p.r*.5);
+   if(p.x>W)p.x=0;if(p.y>H)p.y=0;
+  }
+  else if(data.wall==="clouds"){
+   p.x+=speed*.4;p.y+=Math.sin(p.phase)*.2;
+   p.phase+=.004*speed;
+   const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,100+p.r*20);
+   g.addColorStop(0,`rgba(160,180,210,${.09*intensity})`);
+   g.addColorStop(1,"rgba(160,180,210,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,100+p.r*20,0,Math.PI*2);ctx.fill();
+   if(p.x>W+150)p.x=-150;
+  }
+ });
+ anim=requestAnimationFrame(draw);
+}
+if(anim)cancelAnimationFrame(anim);
+draw();
+
+render();
 </script>
-
 </body>
 </html>
